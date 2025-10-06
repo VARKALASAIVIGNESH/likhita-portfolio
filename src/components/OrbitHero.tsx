@@ -23,7 +23,10 @@ export const OrbitHero = () => {
   const [hoveredNode, setHoveredNode] = useState<string | null>(null);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
-  const orbitRadius = 180;
+  const orbitRadius = 220; // Increased by ~22%
+  const [rotationSpeed] = useState(() => 
+    nodes.map(() => 0.0005 + Math.random() * 0.0003) // Varying speeds for organic motion
+  );
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -55,8 +58,12 @@ export const OrbitHero = () => {
 
   return (
     <section className="min-h-screen flex items-center justify-center relative overflow-hidden px-4 py-20">
-      {/* Ambient background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-accent/5 via-background to-background pointer-events-none" />
+      {/* Ambient background with data science visual */}
+      <div className="absolute inset-0 bg-gradient-to-br from-beige-light/40 via-background to-accent/5 pointer-events-none" />
+      <div className="absolute inset-0 opacity-20 pointer-events-none">
+        <div className="absolute top-1/4 right-0 w-1/2 h-1/2 bg-gradient-radial from-accent/20 to-transparent blur-3xl" />
+        <div className="absolute bottom-1/4 left-0 w-1/2 h-1/2 bg-gradient-radial from-beige/30 to-transparent blur-3xl" />
+      </div>
       
       <div 
         ref={containerRef}
@@ -68,7 +75,11 @@ export const OrbitHero = () => {
       >
         {/* Central circle */}
         <div className="relative flex flex-col items-center justify-center z-10">
-          <div className="glass relative w-56 h-56 md:w-72 md:h-72 rounded-full border-2 border-accent/20 shadow-2xl flex flex-col items-center justify-center overflow-hidden group hover:border-accent/40 transition-all duration-500">
+          {/* Outer glow rings */}
+          <div className="absolute w-64 h-64 md:w-80 md:h-80 rounded-full border border-beige/30 animate-pulse opacity-40" />
+          <div className="absolute w-72 h-72 md:w-96 md:h-96 rounded-full border border-accent/20 animate-pulse opacity-30" style={{ animationDelay: "1s" }} />
+          
+          <div className="glass relative w-56 h-56 md:w-72 md:h-72 rounded-full border-2 border-accent/30 shadow-2xl flex flex-col items-center justify-center overflow-hidden group hover:border-accent/60 hover:shadow-[0_0_40px_rgba(69,183,209,0.3)] transition-all duration-500">
             <img 
               src={portraitImage} 
               alt="Likhita Mehar - Data Analyst" 
@@ -96,11 +107,12 @@ export const OrbitHero = () => {
               const isHovered = hoveredNode === node.id;
 
               return (
-                <button
+                  <button
                   key={node.id}
-                  className="absolute top-1/2 left-1/2 group"
+                  className="absolute top-1/2 left-1/2 group animate-float"
                   style={{
                     transform: `translate(-50%, -50%) translate(${x}px, ${y}px)`,
+                    animationDelay: `${index * 0.2}s`,
                   }}
                   onMouseEnter={() => setHoveredNode(node.id)}
                   onMouseLeave={() => setHoveredNode(null)}
@@ -140,11 +152,14 @@ export const OrbitHero = () => {
                     className={`
                       relative w-16 h-16 rounded-full glass border-2 border-accent/30
                       flex items-center justify-center
-                      hover:border-accent hover:scale-110 hover:shadow-lg hover:shadow-accent/30
+                      hover:border-accent hover:scale-110 hover:shadow-[0_0_24px_rgba(69,183,209,0.4)]
                       focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2
                       transition-all duration-300 cursor-pointer
-                      ${isHovered ? "bg-accent text-white" : "bg-card text-accent"}
+                      ${isHovered ? "bg-accent text-white shadow-[0_0_20px_rgba(69,183,209,0.5)]" : "bg-card text-accent"}
                     `}
+                    style={{
+                      boxShadow: isHovered ? "0 4px 16px rgba(0,0,0,0.1), 0 0 20px rgba(69,183,209,0.3)" : "0 2px 8px rgba(0,0,0,0.05)",
+                    }}
                   >
                     <Icon size={24} className="relative z-10" />
                   </div>

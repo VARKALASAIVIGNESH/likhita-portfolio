@@ -1,4 +1,5 @@
 import { ExternalLink, Github, TrendingUp, Brain } from "lucide-react";
+import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
 
 const projects = [
   {
@@ -16,6 +17,15 @@ const projects = [
       accuracy: "85%",
       insights: "12 Key",
     },
+    chartData: [
+      { name: "Jan", retention: 92 },
+      { name: "Feb", retention: 89 },
+      { name: "Mar", retention: 85 },
+      { name: "Apr", retention: 88 },
+      { name: "May", retention: 91 },
+      { name: "Jun", retention: 93 },
+    ],
+    chartType: "line",
     github: "https://github.com/LikhitaMehar/",
     tags: ["Python", "Pandas", "Machine Learning", "Data Visualization"],
   },
@@ -34,10 +44,29 @@ const projects = [
       charts: "Auto-gen",
       quality: "High",
     },
+    chartData: [
+      { name: "Data Cleaning", time: 45 },
+      { name: "Analysis", time: 72 },
+      { name: "Visualization", time: 88 },
+      { name: "Reporting", time: 65 },
+    ],
+    chartType: "bar",
     github: "https://github.com/LikhitaMehar/",
     tags: ["Python", "Llama AI", "NLP", "Automation"],
   },
 ];
+
+const CustomTooltip = ({ active, payload }: any) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="glass rounded-lg p-3 border border-accent/20 shadow-lg">
+        <p className="text-sm font-semibold text-foreground">{payload[0].name}</p>
+        <p className="text-sm text-accent">{payload[0].value}%</p>
+      </div>
+    );
+  }
+  return null;
+};
 
 export const ProjectsSection = () => {
   return (
@@ -82,6 +111,43 @@ export const ProjectsSection = () => {
                     </li>
                   ))}
                 </ul>
+
+                {/* Chart Visualization */}
+                <div className="mb-6 p-4 bg-beige-light/50 rounded-xl border border-beige-dark/30">
+                  <ResponsiveContainer width="100%" height={180}>
+                    {project.chartType === "line" ? (
+                      <LineChart data={project.chartData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="hsl(40, 35%, 85%)" />
+                        <XAxis dataKey="name" tick={{ fontSize: 12, fill: "hsl(215, 10%, 40%)" }} />
+                        <YAxis tick={{ fontSize: 12, fill: "hsl(215, 10%, 40%)" }} />
+                        <Tooltip content={<CustomTooltip />} />
+                        <Line
+                          type="monotone"
+                          dataKey="retention"
+                          stroke="hsl(190, 60%, 50%)"
+                          strokeWidth={3}
+                          dot={{ fill: "hsl(190, 60%, 50%)", r: 4 }}
+                          activeDot={{ r: 6 }}
+                        />
+                      </LineChart>
+                    ) : (
+                      <BarChart data={project.chartData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="hsl(40, 35%, 85%)" />
+                        <XAxis dataKey="name" tick={{ fontSize: 12, fill: "hsl(215, 10%, 40%)" }} />
+                        <YAxis tick={{ fontSize: 12, fill: "hsl(215, 10%, 40%)" }} />
+                        <Tooltip content={<CustomTooltip />} />
+                        <Bar dataKey="time" radius={[8, 8, 0, 0]}>
+                          {project.chartData.map((entry, index) => (
+                            <Cell
+                              key={`cell-${index}`}
+                              fill={index % 2 === 0 ? "hsl(190, 60%, 50%)" : "hsl(40, 35%, 75%)"}
+                            />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    )}
+                  </ResponsiveContainer>
+                </div>
 
                 {/* Metrics */}
                 <div className="grid grid-cols-3 gap-4 mb-6 p-4 bg-accent/5 rounded-xl">

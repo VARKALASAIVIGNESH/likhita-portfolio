@@ -1,10 +1,14 @@
 import { Code, Database, Wrench } from "lucide-react";
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
+import { useState } from "react";
 
 const skillCategories = [
   {
     category: "Programming",
     icon: Code,
     skills: ["Python", "SQL", "R", "Java"],
+    color: "hsl(190, 60%, 50%)",
+    value: 25,
   },
   {
     category: "Data & ML",
@@ -19,6 +23,8 @@ const skillCategories = [
       "EDA",
       "Predictive Modeling",
     ],
+    color: "hsl(40, 35%, 75%)",
+    value: 40,
   },
   {
     category: "Tools",
@@ -31,12 +37,38 @@ const skillCategories = [
       "Git",
       "Google Workspace",
     ],
+    color: "hsl(190, 60%, 65%)",
+    value: 35,
   },
 ];
 
+const CustomTooltip = ({ active, payload }: any) => {
+  if (active && payload && payload.length) {
+    const data = payload[0].payload;
+    return (
+      <div className="glass rounded-xl p-4 border border-accent/20 shadow-xl">
+        <p className="font-bold text-foreground mb-2">{data.category}</p>
+        <div className="flex flex-wrap gap-1.5">
+          {data.skills.map((skill: string) => (
+            <span
+              key={skill}
+              className="px-2 py-0.5 bg-accent/10 text-accent rounded text-xs"
+            >
+              {skill}
+            </span>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  return null;
+};
+
 export const SkillsSection = () => {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+
   return (
-    <section id="skills" className="py-20 px-4 sm:px-6 lg:px-8 scroll-mt-16 bg-secondary/30">
+    <section id="skills" className="py-20 px-4 sm:px-6 lg:px-8 scroll-mt-16 bg-beige-light/30">
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16 animate-fade-in-up">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
@@ -48,35 +80,88 @@ export const SkillsSection = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {skillCategories.map((category, index) => {
-            const Icon = category.icon;
-            return (
-              <div
-                key={category.category}
-                className="glass rounded-2xl p-8 border border-accent/20 hover:border-accent/40 hover:shadow-xl transition-all duration-300 animate-fade-in-up"
-                style={{ animationDelay: `${index * 0.1}s` }}
-              >
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center">
-                    <Icon size={24} className="text-accent" />
-                  </div>
-                  <h3 className="text-xl font-bold text-foreground">{category.category}</h3>
-                </div>
-                
-                <div className="flex flex-wrap gap-2">
-                  {category.skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="px-3 py-1.5 bg-accent/10 text-accent rounded-lg text-sm font-medium hover:bg-accent hover:text-white transition-colors duration-200 cursor-default"
-                    >
-                      {skill}
-                    </span>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          {/* Interactive Pie Chart */}
+          <div className="glass rounded-2xl p-8 border border-accent/20 hover:shadow-xl transition-all duration-300 animate-fade-in-up">
+            <h3 className="text-xl font-bold text-foreground mb-6 text-center">
+              Skills Distribution
+            </h3>
+            <ResponsiveContainer width="100%" height={320}>
+              <PieChart>
+                <Pie
+                  data={skillCategories}
+                  cx="50%"
+                  cy="50%"
+                  labelLine={false}
+                  outerRadius={100}
+                  innerRadius={60}
+                  fill="#8884d8"
+                  dataKey="value"
+                  onMouseEnter={(_, index) => setActiveIndex(index)}
+                  onMouseLeave={() => setActiveIndex(null)}
+                  animationBegin={0}
+                  animationDuration={800}
+                >
+                  {skillCategories.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={entry.color}
+                      opacity={activeIndex === null || activeIndex === index ? 1 : 0.6}
+                      className="transition-opacity duration-300 cursor-pointer"
+                      style={{
+                        filter: activeIndex === index ? "drop-shadow(0 0 8px rgba(0,0,0,0.3))" : "none",
+                        transform: activeIndex === index ? "scale(1.05)" : "scale(1)",
+                      }}
+                    />
                   ))}
+                </Pie>
+                <Tooltip content={<CustomTooltip />} />
+                <Legend
+                  verticalAlign="bottom"
+                  height={36}
+                  formatter={(value, entry: any) => (
+                    <span className="text-sm font-medium text-foreground">{value}</span>
+                  )}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Skill Category Cards */}
+          <div className="grid grid-cols-1 gap-6">
+            {skillCategories.map((category, index) => {
+              const Icon = category.icon;
+              return (
+                <div
+                  key={category.category}
+                  className="glass rounded-2xl p-6 border border-accent/20 hover:border-accent/40 hover:shadow-lg transition-all duration-300 animate-fade-in-up"
+                  style={{ animationDelay: `${index * 0.1}s` }}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onMouseLeave={() => setActiveIndex(null)}
+                >
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center"
+                         style={{ backgroundColor: category.color + "33" }}>
+                      <Icon size={20} style={{ color: category.color }} />
+                    </div>
+                    <h3 className="text-lg font-bold text-foreground">{category.category}</h3>
+                    <span className="ml-auto text-sm font-semibold text-accent">{category.value}%</span>
+                  </div>
+                  
+                  <div className="flex flex-wrap gap-2">
+                    {category.skills.map((skill) => (
+                      <span
+                        key={skill}
+                        className="px-3 py-1 bg-accent/10 text-accent rounded-lg text-sm font-medium hover:bg-accent hover:text-white transition-colors duration-200 cursor-default"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
 
         {/* Additional Competencies */}

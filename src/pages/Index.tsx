@@ -1,5 +1,6 @@
 import { Navigation } from "@/components/Navigation";
 import { OrbitHero } from "@/components/OrbitHero";
+import { ScrollProgress } from "@/components/ScrollProgress";
 import { AboutSection } from "@/components/AboutSection";
 import { SkillsSection } from "@/components/SkillsSection";
 import { ExperienceSection } from "@/components/ExperienceSection";
@@ -39,6 +40,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen">
+      <ScrollProgress />
       <Navigation />
       
       <main id="main-content">

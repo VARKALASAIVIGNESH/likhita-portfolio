@@ -1,4 +1,4 @@
-import { GraduationCap, Award, Heart, Users } from "lucide-react";
+import { GraduationCap, Award, MessageCircleHeart, Mic2 } from "lucide-react";
 
 const education = {
   degree: "B.Tech in Computer Science and Information Technology",
@@ -24,12 +24,12 @@ const extracurricular = [
   {
     title: "Active Listener at 7 Cups",
     description: "Provided empathetic emotional support to 100+ individuals, offering a safe space for sharing concerns and challenges.",
-    icon: Heart,
+    icon: MessageCircleHeart,
   },
   {
     title: "Host & Organizer - DevFest 2024",
     description: "Led event coordination for a major tech conference, managing logistics and engaging with 200+ attendees.",
-    icon: Users,
+    icon: Mic2,
   },
 ];
 

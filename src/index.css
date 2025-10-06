@@ -26,6 +26,11 @@ All colors MUST be HSL.
     --accent: 190 60% 50%;
     --accent-foreground: 0 0% 100%;
     
+    /* Beige accent for warmth */
+    --beige: 40 45% 88%;
+    --beige-dark: 40 35% 75%;
+    --beige-light: 40 55% 95%;
+    
     --secondary: 0 0% 96%;
     --secondary-foreground: 215 20% 12%;
     
