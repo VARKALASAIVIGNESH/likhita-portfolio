@@ -21,33 +21,15 @@ const nodes: OrbitNode[] = [
 
 export const OrbitHero = () => {
   const [hoveredNode, setHoveredNode] = useState<string | null>(null);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const orbitRadius = 220; // Increased by ~22%
-  const [rotationSpeed] = useState(() => 
-    nodes.map(() => 0.0005 + Math.random() * 0.0003) // Varying speeds for organic motion
-  );
+  const orbitRadius = 180; // Reduced orbit radius to keep nodes closer to image
 
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      setMousePosition({
-        x: (e.clientX - centerX) / 50,
-        y: (e.clientY - centerY) / 50,
-      });
-    };
-
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!prefersReducedMotion) {
-      window.addEventListener("mousemove", handleMouseMove);
-      return () => window.removeEventListener("mousemove", handleMouseMove);
-    }
-  }, []);
-
-  const handleNodeClick = (targetSection: string) => {
+  const handleNodeClick = (nodeId: string, targetSection: string) => {
+    // Set the selected node
+    setSelectedNode(nodeId);
+    
+    // Scroll to section
     const element = document.getElementById(targetSection);
     if (element) {
       element.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -65,14 +47,7 @@ export const OrbitHero = () => {
         <div className="absolute bottom-1/4 left-0 w-1/2 h-1/2 bg-gradient-radial from-beige/30 to-transparent blur-3xl" />
       </div>
       
-      <div 
-        ref={containerRef}
-        className="relative w-full max-w-2xl mx-auto"
-        style={{
-          transform: `perspective(1000px) rotateX(${mousePosition.y * 2}deg) rotateY(${mousePosition.x * 2}deg)`,
-          transition: "transform 0.3s ease-out",
-        }}
-      >
+      <div ref={containerRef} className="relative w-full max-w-2xl mx-auto">
         {/* Central circle */}
         <div className="relative flex flex-col items-center justify-center z-10">
           {/* Outer glow rings */}
@@ -97,7 +72,7 @@ export const OrbitHero = () => {
             </div>
           </div>
 
-          {/* Desktop: Orbiting nodes */}
+          {/* Desktop: Static orbiting nodes */}
           <div className="hidden md:block absolute inset-0">
             {nodes.map((node, index) => {
               const angle = (index / nodes.length) * 2 * Math.PI - Math.PI / 2;
@@ -105,60 +80,75 @@ export const OrbitHero = () => {
               const y = Math.sin(angle) * orbitRadius;
               const Icon = node.icon;
               const isHovered = hoveredNode === node.id;
+              const isSelected = selectedNode === node.id;
+
+              // Calculate position - either in orbit or in bottom-left corner
+              const orbitX = x;
+              const orbitY = y;
+              // Position in bottom-left corner (25% visible from left edge)
+              const bottomLeftX = -window.innerWidth * 0.75; // 75% off-screen to left
+              const bottomLeftY = window.innerHeight * 0.3; // 30% down from center
+
+              const finalX = isSelected ? bottomLeftX : orbitX;
+              const finalY = isSelected ? bottomLeftY : orbitY;
 
               return (
-                  <button
+                <button
                   key={node.id}
-                  className="absolute top-1/2 left-1/2 group animate-float"
+                  className="absolute top-1/2 left-1/2 group"
                   style={{
-                    transform: `translate(-50%, -50%) translate(${x}px, ${y}px)`,
-                    animationDelay: `${index * 0.2}s`,
+                    transform: `translate(-50%, -50%) translate(${finalX}px, ${finalY}px) ${isHovered ? 'rotate(10deg) scale(1.15)' : ''} ${isSelected ? 'rotate(360deg)' : ''}`,
+                    transition: 'transform 0.3s ease-out',
+                    zIndex: isSelected ? 50 : 10,
                   }}
                   onMouseEnter={() => setHoveredNode(node.id)}
                   onMouseLeave={() => setHoveredNode(null)}
-                  onClick={() => handleNodeClick(node.targetSection)}
+                  onClick={() => handleNodeClick(node.id, node.targetSection)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
-                      handleNodeClick(node.targetSection);
+                      handleNodeClick(node.id, node.targetSection);
                     }
                   }}
                   tabIndex={0}
                   aria-label={`Navigate to ${node.label}: ${node.tooltip}`}
                 >
-                  {/* Connection line */}
-                  <svg
-                    className="absolute top-1/2 left-1/2 pointer-events-none"
-                    style={{
-                      width: `${orbitRadius * 2}px`,
-                      height: `${orbitRadius * 2}px`,
-                      transform: `translate(-50%, -50%) translate(${-x}px, ${-y}px)`,
-                    }}
-                  >
-                    <line
-                      x1={orbitRadius}
-                      y1={orbitRadius}
-                      x2={orbitRadius + x}
-                      y2={orbitRadius + y}
-                      stroke="currentColor"
-                      strokeWidth="1"
-                      className="text-accent/20 group-hover:text-accent/40 transition-colors duration-300"
-                      strokeDasharray="4 4"
-                    />
-                  </svg>
+                  {/* Connection line - only show when not selected */}
+                  {!isSelected && (
+                    <svg
+                      className="absolute top-1/2 left-1/2 pointer-events-none"
+                      style={{
+                        width: `${orbitRadius * 2}px`,
+                        height: `${orbitRadius * 2}px`,
+                        transform: `translate(-50%, -50%) translate(${-x}px, ${-y}px)`,
+                      }}
+                    >
+                      <line
+                        x1={orbitRadius}
+                        y1={orbitRadius}
+                        x2={orbitRadius + x}
+                        y2={orbitRadius + y}
+                        stroke="currentColor"
+                        strokeWidth="1"
+                        className="text-accent/20 group-hover:text-accent/40 transition-colors duration-300"
+                        strokeDasharray="4 4"
+                      />
+                    </svg>
+                  )}
 
                   {/* Node */}
                   <div
                     className={`
                       relative w-16 h-16 rounded-full glass border-2 border-accent/30
                       flex items-center justify-center
-                      hover:border-accent hover:scale-110 hover:shadow-[0_0_24px_rgba(69,183,209,0.4)]
+                      hover:border-accent hover:shadow-[0_0_24px_rgba(69,183,209,0.4)]
                       focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2
                       transition-all duration-300 cursor-pointer
-                      ${isHovered ? "bg-accent text-white shadow-[0_0_20px_rgba(69,183,209,0.5)]" : "bg-card text-accent"}
+                      ${isHovered ? "bg-accent text-white shadow-[0_0_20px_rgba(69,183,209,0.5)] animate-bounce" : "bg-card text-accent"}
+                      ${isSelected ? "bg-accent text-white shadow-[0_0_30px_rgba(69,183,209,0.8)] scale-110" : ""}
                     `}
                     style={{
-                      boxShadow: isHovered ? "0 4px 16px rgba(0,0,0,0.1), 0 0 20px rgba(69,183,209,0.3)" : "0 2px 8px rgba(0,0,0,0.05)",
+                      boxShadow: isHovered || isSelected ? "0 4px 16px rgba(0,0,0,0.1), 0 0 20px rgba(69,183,209,0.3)" : "0 2px 8px rgba(0,0,0,0.05)",
                     }}
                   >
                     <Icon size={24} className="relative z-10" />
@@ -173,6 +163,13 @@ export const OrbitHero = () => {
                       </div>
                     </div>
                   )}
+                  
+                  {/* Selected node indicator */}
+                  {isSelected && (
+                    <div className="absolute -top-2 -right-2 w-6 h-6 bg-accent rounded-full flex items-center justify-center animate-pulse">
+                      <span className="text-white text-xs font-bold">✓</span>
+                    </div>
+                  )}
                 </button>
               );
             })}
@@ -182,15 +179,25 @@ export const OrbitHero = () => {
           <div className="md:hidden mt-12 grid grid-cols-3 gap-4 w-full max-w-sm">
             {nodes.map((node) => {
               const Icon = node.icon;
+              const isHovered = hoveredNode === node.id;
+              const isSelected = selectedNode === node.id;
               return (
                 <button
                   key={node.id}
-                  onClick={() => handleNodeClick(node.targetSection)}
-                  className="flex flex-col items-center gap-2 p-4 glass rounded-2xl border border-accent/20 hover:border-accent hover:shadow-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-accent"
+                  onClick={() => handleNodeClick(node.id, node.targetSection)}
+                  onMouseEnter={() => setHoveredNode(node.id)}
+                  onMouseLeave={() => setHoveredNode(null)}
+                  className={`
+                    flex flex-col items-center gap-2 p-4 glass rounded-2xl border border-accent/20
+                    hover:border-accent hover:shadow-lg transition-all duration-300
+                    focus:outline-none focus:ring-2 focus:ring-accent
+                    ${isHovered ? 'animate-bounce' : ''}
+                    ${isSelected ? 'bg-accent text-white border-accent scale-110 shadow-[0_0_20px_rgba(69,183,209,0.5)]' : ''}
+                  `}
                   aria-label={`Navigate to ${node.label}`}
                 >
-                  <Icon size={24} className="text-accent" />
-                  <span className="text-xs font-medium text-foreground">{node.label}</span>
+                  <Icon size={24} className={isSelected ? "text-white" : "text-accent"} />
+                  <span className={`text-xs font-medium ${isSelected ? "text-white" : "text-foreground"}`}>{node.label}</span>
                 </button>
               );
             })}

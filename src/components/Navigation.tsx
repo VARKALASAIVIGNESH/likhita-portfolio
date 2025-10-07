@@ -43,16 +43,26 @@ export const Navigation = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
-            <a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
-              className="text-xl font-bold text-foreground hover:text-accent transition-colors"
-            >
-              LM
-            </a>
+            <div className="flex items-center gap-4">
+              <a
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="text-xl font-bold text-foreground hover:text-accent transition-colors"
+              >
+                LikhitaMehar
+              </a>
+              <a
+                href="https://drive.google.com/file/d/1lnc5X7xICHLqoHSAgf_J60nxCYu7gYz4/view?usp=drivesdk"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm bg-accent text-white px-3 py-1 rounded-lg hover:bg-accent/90 transition-colors"
+              >
+                Resume
+              </a>
+            </div>
 
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center gap-8">

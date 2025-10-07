@@ -26,6 +26,19 @@ const experiences = [
     ],
   },
   {
+    company: "SpaceECE",
+    role: "Project Manager Intern",
+    period: "Mar 2024 - Aug 2024",
+    description: "Agile project management and team leadership",
+    achievements: [
+      "Led a 10-member cross-functional team to complete 5 data-driven projects using Agile methodologies",
+      "Managed project sprints using JIRA, ensuring on-time delivery and maintaining 95% sprint completion rate",
+      "Facilitated daily stand-ups, sprint planning, and retrospective meetings to optimize team performance",
+      "Coordinated between technical and non-technical stakeholders, improving communication efficiency by 40%",
+      "Implemented project tracking dashboards and reporting systems for real-time progress monitoring",
+    ],
+  },
+  {
     company: "Ship Haven (SpaceECE)",
     role: "Data Analyst Intern",
     period: "Feb 2024 - Jun 2024",
@@ -100,15 +113,6 @@ export const ExperienceSection = () => {
           </div>
         </div>
 
-        {/* Additional Experience Note */}
-        <div className="mt-12 glass rounded-2xl p-8 border border-accent/20 text-center animate-fade-in-up" style={{ animationDelay: "0.5s" }}>
-          <h4 className="text-xl font-bold text-foreground mb-3">Project Management</h4>
-          <p className="text-muted-foreground">
-            <span className="font-semibold text-foreground">SpaceECE - Project Manager Intern:</span> Led a 
-            10-member team to complete 5 data-driven projects using Agile methodologies. Managed sprints using 
-            JIRA, ensuring on-time delivery and fostering collaboration across technical and non-technical stakeholders.
-          </p>
-        </div>
       </div>
     </section>
   );

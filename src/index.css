@@ -22,8 +22,8 @@ All colors MUST be HSL.
     --primary: 215 20% 12%;
     --primary-foreground: 0 0% 98%;
     
-    /* Soft teal accent */
-    --accent: 190 60% 50%;
+    /* Warm brown accent */
+    --accent: 30 45% 55%;
     --accent-foreground: 0 0% 100%;
     
     /* Beige accent for warmth */
@@ -42,7 +42,7 @@ All colors MUST be HSL.
     
     --border: 215 10% 88%;
     --input: 215 10% 88%;
-    --ring: 190 60% 50%;
+    --ring: 30 45% 55%;
     
     --radius: 0.75rem;
     

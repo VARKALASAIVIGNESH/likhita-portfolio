@@ -12,11 +12,13 @@ const certifications = [
     title: "Google Data Analytics Professional Certificate",
     issuer: "Google / Coursera",
     icon: Award,
+    link: "https://www.coursera.org/account/accomplishments/specialization/2TN2NOLXQU9L",
   },
   {
     title: "Google Project Management Professional Certificate",
     issuer: "Google / Coursera",
     icon: Award,
+    link: "https://www.coursera.org/account/accomplishments/specialization/certificate/KKZS8AJTDAZQ",
   },
 ];
 
@@ -92,13 +94,17 @@ export const EducationSection = () => {
             
             <div className="space-y-4">
               {certifications.map((cert, index) => (
-                <div 
+                <a
                   key={cert.title}
-                  className="p-4 bg-accent/5 rounded-xl border border-accent/20 hover:border-accent/40 transition-colors"
+                  href={cert.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block p-4 bg-accent/5 rounded-xl border border-accent/20 hover:border-accent/40 hover:bg-accent/10 transition-all duration-300 group"
                 >
-                  <h4 className="font-semibold text-foreground mb-1">{cert.title}</h4>
+                  <h4 className="font-semibold text-foreground mb-1 group-hover:text-accent transition-colors">{cert.title}</h4>
                   <p className="text-sm text-muted-foreground">{cert.issuer}</p>
-                </div>
+                  <p className="text-xs text-accent mt-2 opacity-0 group-hover:opacity-100 transition-opacity">Click to view certificate →</p>
+                </a>
               ))}
             </div>
           </div>

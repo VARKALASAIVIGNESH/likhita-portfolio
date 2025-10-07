@@ -7,7 +7,7 @@ const skillCategories = [
     category: "Programming",
     icon: Code,
     skills: ["Python", "SQL", "R", "Java"],
-    color: "hsl(190, 60%, 50%)",
+    color: "hsl(239, 100.00%, 83.90%)", // Warm brown
     value: 25,
   },
   {
@@ -23,7 +23,7 @@ const skillCategories = [
       "EDA",
       "Predictive Modeling",
     ],
-    color: "hsl(40, 35%, 75%)",
+    color: "hsl(40, 96.80%, 75.30%)", // Beige
     value: 40,
   },
   {
@@ -37,7 +37,7 @@ const skillCategories = [
       "Git",
       "Google Workspace",
     ],
-    color: "hsl(190, 60%, 65%)",
+    color: "hsl(0, 100.00%, 75.30%)", // Darker brown
     value: 35,
   },
 ];
@@ -52,7 +52,12 @@ const CustomTooltip = ({ active, payload }: any) => {
           {data.skills.map((skill: string) => (
             <span
               key={skill}
-              className="px-2 py-0.5 bg-accent/10 text-accent rounded text-xs"
+              className="px-2 py-0.5 rounded text-xs"
+              style={{
+                backgroundColor: "rgba(40, 116, 166, 0.1)",   // Light blue background
+                color: "#2874A6",                               // Blue text
+                border: "1.5px solid #2874A6",                  // Blue border
+              }}
             >
               {skill}
             </span>
@@ -68,7 +73,10 @@ export const SkillsSection = () => {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   return (
-    <section id="skills" className="py-20 px-4 sm:px-6 lg:px-8 scroll-mt-16 bg-beige-light/30">
+    <section
+      id="skills"
+      className="py-20 px-4 sm:px-6 lg:px-8 scroll-mt-16 bg-beige-light/30"
+    >
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16 animate-fade-in-up">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
@@ -140,19 +148,28 @@ export const SkillsSection = () => {
                   onMouseLeave={() => setActiveIndex(null)}
                 >
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="w-10 h-10 rounded-xl flex items-center justify-center"
-                         style={{ backgroundColor: category.color + "33" }}>
+                    <div
+                      className="w-10 h-10 rounded-xl flex items-center justify-center"
+                      style={{ backgroundColor: category.color + "33" }}
+                    >
                       <Icon size={20} style={{ color: category.color }} />
                     </div>
                     <h3 className="text-lg font-bold text-foreground">{category.category}</h3>
-                    <span className="ml-auto text-sm font-semibold text-accent">{category.value}%</span>
+                    <span className="ml-auto text-sm font-semibold" style={{ color: "#2874A6" }}>
+                      {category.value}%
+                    </span>
                   </div>
-                  
+
                   <div className="flex flex-wrap gap-2">
                     {category.skills.map((skill) => (
                       <span
                         key={skill}
-                        className="px-3 py-1 bg-accent/10 text-accent rounded-lg text-sm font-medium hover:bg-accent hover:text-white transition-colors duration-200 cursor-default"
+                        className="px-3 py-1 rounded-lg text-sm font-medium hover:text-white transition-colors duration-200 cursor-default"
+                        style={{
+                          backgroundColor: "rgba(40, 116, 166, 0.1)", // Light blue background
+                          color: "#2874A6",                             // Blue text
+                          border: "1.5px solid #2874A6",                // Blue border
+                        }}
                       >
                         {skill}
                       </span>
